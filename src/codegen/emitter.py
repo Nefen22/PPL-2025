@@ -205,6 +205,8 @@ class Emitter:
         frame.pop()
         if is_int_type(in_):
             return self.jvm.emitIALOAD()
+        elif is_bool_type(in_):
+            return self.jvm.emitBALOAD()
         elif is_float_type(in_):
             return self.jvm.emitFALOAD()
         elif (
@@ -233,6 +235,8 @@ class Emitter:
         frame.pop()
         if is_int_type(in_):
             return self.jvm.emitIASTORE()
+        elif is_bool_type(in_):
+            return self.jvm.emitBASTORE()
         elif is_float_type(in_):
             return self.jvm.emitFASTORE()
         elif (
@@ -279,7 +283,7 @@ class Emitter:
             IllegalOperandException: If type is not supported
         """
         frame.push()
-        if is_int_type(in_type):
+        if is_int_type(in_type) or is_bool_type(in_type):
             return self.jvm.emitILOAD(index)
         elif is_float_type(in_type):
             return self.jvm.emitFLOAD(index)
@@ -327,7 +331,7 @@ class Emitter:
         """
         frame.pop()
 
-        if is_int_type(in_type):
+        if is_int_type(in_type) or is_bool_type(in_type):
             return self.jvm.emitISTORE(index)
         elif is_float_type(in_type):
             return self.jvm.emitFSTORE(index)
@@ -879,9 +883,8 @@ class Emitter:
             return self.jvm.emitFRETURN()
         elif is_void_type(in_):
             return self.jvm.emitRETURN()
-        elif type(in_) is ClassType or is_string_type(in_):
-            frame.pop()
-            return self.jvm.emitARETURN()
+        frame.pop()
+        return self.jvm.emitARETURN()
 
     def emit_new_array(self, lexeme: str) -> str:
         """

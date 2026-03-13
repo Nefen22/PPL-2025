@@ -10,7 +10,7 @@ This document provides a comprehensive reference for all semantic constraints an
 
 The OPLang static semantic checker must detect and report the following error types:
 
-1. **Redeclared** - Variables, constants, attributes, classes, methods, or parameters declared multiple times in the same scope
+1. **Redeclared****** - Variables, constants, attributes, classes, methods, or parameters declared multiple times in the same scope
 2. **Undeclared** - Use of identifiers, classes, attributes, or methods that have not been declared
 3. **CannotAssignToConstant** - Attempts to assign to constant variables or immutable fields
 4. **TypeMismatchInStatement** - Type incompatibilities in statements
@@ -384,6 +384,7 @@ class ReturnError {
     string getText() {
         return 42;  // Error: TypeMismatchInStatement at return statement
     }
+    
 }
 
 // Valid: Proper coercion

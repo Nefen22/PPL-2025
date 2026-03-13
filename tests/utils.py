@@ -115,7 +115,7 @@ class Checker:
             self.ast = ast_gen.generate()
             if isinstance(self.ast, str):  # If AST generation failed
                 return self.ast
-            self.checker.check_program(self.ast)
+            self.checker.visit(self.ast)
             return "Static checking passed"
         except Exception as e:
             return str(e)
@@ -139,13 +139,13 @@ class CodeGenerator:
                 self.codegen.visit(ast)
             finally:
                 os.chdir(original_dir)
-            
+
             # Find all generated .j files
             j_files = glob.glob(os.path.join(self.runtime_dir, "*.j"))
-            
+
             if not j_files:
                 return "Error: No .j files generated"
-            
+
             # Assemble all .j files to .class
             try:
                 for j_file in j_files:
@@ -156,15 +156,15 @@ class CodeGenerator:
                         text=True,
                         timeout=10
                     )
-                    
+
                     if result.returncode != 0:
                         return f"Assembly error for {os.path.basename(j_file)}: {result.stderr}"
-                
+
                 # Find the class with main method
                 # In OPLang, any class can have a static main() method
                 class_files = glob.glob(os.path.join(self.runtime_dir, "*.class"))
                 main_class = None
-                
+
                 # Try to find a class with main method
                 # For now, try running the first class found, or look for a specific pattern
                 # This is a simplified approach - in practice, you might need to check which class has main
@@ -173,7 +173,7 @@ class CodeGenerator:
                     # For simplicity, we'll try the first class file
                     # In a real implementation, you might need to inspect the class files
                     # or maintain a list of classes with main methods
-                    
+
                     # Get class name from .class file (remove .class extension)
                     for class_file in class_files:
                         class_name = os.path.basename(class_file).replace(".class", "")
@@ -182,10 +182,10 @@ class CodeGenerator:
                             continue
                         main_class = class_name
                         break
-                
+
                 if not main_class:
                     return "Error: No main class found"
-                
+
                 # Run program
                 result = subprocess.run(
                     ["java", main_class],
@@ -194,16 +194,16 @@ class CodeGenerator:
                     text=True,
                     timeout=10
                 )
-                
+
                 if result.returncode != 0:
                     return f"Runtime error: {result.stderr}"
-                
+
                 return result.stdout.strip()
-                
+
             except subprocess.TimeoutExpired:
                 return "Timeout"
             except FileNotFoundError:
                 return "Java not found"
-                
+
         except Exception as e:
             return f"Code generation error: {str(e)}"

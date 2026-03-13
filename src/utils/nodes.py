@@ -288,7 +288,7 @@ class Statement(ASTNode):
 class BlockStatement(Statement):
     """Block statement containing variable declarations and statements."""
 
-    def __init__(self, var_decls: List["VariableDecl"], statements: List[Statement]):
+    def __init__(self, var_decls: List["VariableDecl"], statements: List["Statement"]):
         super().__init__()
         self.var_decls = var_decls
         self.statements = statements
